@@ -14,7 +14,7 @@ const grid = $("productGrid"), tabs = $("categoryTabs"), search = $("menuSearch"
 const tr = {
   fr: {
     all:"Tout", choose:"Voir / choisir", add:"Ajouter au panier", none:"Aucun plat trouvé.",
-    one:"article", many:"articles", search:"Rechercher un plat...", call:"Continuer par téléphone",
+    one:"article", many:"articles", eyebrow:"FAITES-VOUS PLAISIR", title:"NOTRE <em>MENU</em>", search:"Rechercher un plat...", call:"Continuer par téléphone",
     loading:"Chargement du menu...", note:"Les frais de livraison sont à convenir directement avec le livreur.",
     nav:["Accueil","Notre menu","À propos","Contact"], discover:"Découvrir le menu",
     heroEyebrow:"LE GOÛT QUI DONNE DE L'ÉNERGIE",
@@ -43,7 +43,7 @@ const tr = {
   },
   ar: {
     all:"الكل", choose:"عرض / اختيار", add:"أضف إلى السلة", none:"لم يتم العثور على وجبات.",
-    one:"وجبة", many:"وجبات", search:"ابحث عن وجبة...", call:"المتابعة عبر الاتصال",
+    one:"وجبة", many:"وجبات", eyebrow:"اختر ما تشتهيه", title:"قائمتنا", search:"ابحث عن وجبة...", call:"المتابعة عبر الاتصال",
     loading:"جارٍ تحميل القائمة...", note:"سعر التوصيل يُتفق عليه مباشرة مع عامل التوصيل.",
     nav:["الرئيسية","قائمتنا","من نحن","اتصل بنا"], discover:"اكتشف القائمة",
     heroEyebrow:"المذاق الذي يمنحك الطاقة", heroTitle:"مذاق أكثر.<br><em>طاقة أكثر.</em>",
