@@ -256,22 +256,43 @@ function applyLanguage() {
 }
 async function loadMenu() {
   grid.innerHTML = '<div class="empty-state">' + t("loading") + '</div>';
-  const results = await Promise.all([
-    supabase.from("restaurant_settings").select("*").eq("id", true).single(),
-    supabase.from("menu_categories").select("id,slug,name_fr,name_ar,sort_order").eq("is_active", true).order("sort_order"),
-    supabase.from("menu_products").select("id,category_id,name_fr,name_ar,description_fr,description_ar,price_da,image_url,sort_order,menu_categories(name_fr,name_ar)").eq("is_available", true).order("sort_order")
-  ]);
-  if (results.some(r => r.error)) {
-    console.error(results.find(r => r.error)?.error);
-    grid.innerHTML = '<div class="empty-state">Impossible de charger le menu. Veuillez réessayer.</div>';
-    return;
+  try {
+    // Load categories and products separately so the menu does not depend
+    // on PostgREST nested-relation naming.
+    const [settingsResult, categoriesResult, productsResult] = await Promise.all([
+      supabase.from("restaurant_settings").select("*").eq("id", true).maybeSingle(),
+      supabase.from("menu_categories")
+        .select("id,slug,name_fr,name_ar,sort_order")
+        .eq("is_active", true).order("sort_order", { ascending: true }),
+      supabase.from("menu_products")
+        .select("id,category_id,name_fr,name_ar,description_fr,description_ar,price_da,image_url,sort_order")
+        .eq("is_available", true).order("sort_order", { ascending: true })
+    ]);
+
+    if (categoriesResult.error || productsResult.error) {
+      throw categoriesResult.error || productsResult.error;
+    }
+
+    settings = settingsResult.error ? null : settingsResult.data;
+    categories = categoriesResult.data || [];
+    const categoryById = new Map(categories.map(category => [category.id, category]));
+    products = (productsResult.data || [])
+      .filter(product => categoryById.has(product.category_id))
+      .map(product => ({ ...product, category: categoryById.get(product.category_id) }));
+
+    if (!categories.length || !products.length) {
+      grid.innerHTML = '<div class="empty-state">' + t("none") + '</div>';
+      renderTabs();
+      return;
+    }
+
+    applySettings();
+    renderTabs();
+    renderProducts();
+  } catch (error) {
+    console.error("Menu loading failed:", error);
+    grid.innerHTML = '<div class="empty-state">Le menu ne peut pas être chargé. Vérifiez votre connexion puis actualisez la page.</div>';
   }
-  settings = results[0].data || null;
-  categories = results[1].data || [];
-  products = (results[2].data || []).map(p => ({
-    ...p, category: p.menu_categories || {name_fr:"",name_ar:""}
-  }));
-  applySettings(); renderTabs(); renderProducts();
 }
 
 tabs.addEventListener("click", event => {
